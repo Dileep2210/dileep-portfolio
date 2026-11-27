@@ -55,40 +55,40 @@ export default function AboutPage() {
             <p className="text-lg leading-relaxed text-white/90">{s.bio}</p>
             {s.philosophy && (
               <section className="mt-12">
-                <h2 className="font-display text-2xl font-semibold text-white">How I work</h2>
+                <h2 className="text-2xl font-medium text-white">How I work</h2>
                 <Markdown className="mt-4">{s.philosophy}</Markdown>
               </section>
             )}
             {s.journey && (
               <section className="mt-12">
-                <h2 className="font-display text-2xl font-semibold text-white">My journey</h2>
+                <h2 className="text-2xl font-medium text-white">My journey</h2>
                 <Markdown className="mt-4">{s.journey}</Markdown>
               </section>
             )}
           </div>
-          <aside className="h-fit space-y-4 rounded-3xl glass p-6">
+          <aside className="h-fit space-y-4 rounded-[16px] border border-border bg-surface p-6">
             {s.profile_image_url && <img src={s.profile_image_url} alt={s.developer_name} className="mx-auto max-h-72 object-contain" loading="lazy" />}
             <dl className="grid gap-3">
               {s.highlights.map((h) => (
                 <div key={h.label}>
-                  <dt className="text-xs uppercase tracking-wider text-mist">{h.label}</dt>
+                  <dt className="text-xs text-muted">{h.label}</dt>
                   <dd className="text-sm font-medium text-white">{h.value}</dd>
                 </div>
               ))}
               {s.location && (
                 <div>
-                  <dt className="text-xs uppercase tracking-wider text-mist">Location</dt>
+                  <dt className="text-xs text-muted">Location</dt>
                   <dd className="text-sm font-medium text-white">{s.location}</dd>
                 </div>
               )}
             </dl>
             <div className="flex flex-wrap gap-2 pt-2">
               {site.resume_url && (
-                <a href={site.resume_url} download className="rounded-full border border-border px-4 py-2 text-sm text-white">
+                <a href={site.resume_url} download className="rounded-[10px] border border-border px-4 py-2 transition-colors hover:bg-surface text-sm text-white">
                   Download resume
                 </a>
               )}
-              <Link to="/contact" className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink">
+              <Link to="/contact" className="inline-flex items-center gap-1.5 rounded-[10px] bg-white px-4 py-2 text-sm font-medium text-ink">
                 Hire me <ArrowUpRight size={14} aria-hidden />
               </Link>
             </div>
@@ -99,15 +99,15 @@ export default function AboutPage() {
           const { label, icon: Icon } = KIND[kind];
           return (
             <section key={kind} className="mt-20">
-              <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-white">
-                <Icon size={20} className="text-cyan" aria-hidden /> {label}
+              <h2 className="flex items-center gap-2 text-2xl font-medium text-white">
+                <Icon size={20} className="text-accent" aria-hidden /> {label}
               </h2>
               <ol className="mt-6 space-y-4 border-l border-border pl-6">
                 {items.map((e) => (
                   <li key={e.id} className="relative">
-                    <span aria-hidden className="absolute -left-[29px] top-2 h-2.5 w-2.5 rounded-full bg-cyan" />
+                    <span aria-hidden className="absolute -left-[29px] top-2 h-2.5 w-2.5 rounded-full bg-accent" />
                     <p className="text-xs text-mist">{range(e)}</p>
-                    <h3 className="mt-1 font-display text-lg font-semibold text-white">
+                    <h3 className="mt-1 text-lg font-medium text-white">
                       {e.title}
                       {e.organization && <span className="font-normal text-mist"> · {e.organization}</span>}
                     </h3>

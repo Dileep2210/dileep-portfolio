@@ -67,7 +67,7 @@ test("2–3. visitor views projects and opens MRS Fashion Jewel", async ({ page 
 
 test("4. visitor views services", async ({ page }) => {
   await page.goto("/services");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(15);
+  await expect(page.locator("main a[href^='/services/']")).toHaveCount(15);
   await page.getByRole("link", { name: "RAG Application Development" }).click();
   await expect(page.getByRole("link", { name: /request a quote/i })).toHaveAttribute("href", "/contact?service=rag-application-development");
 });

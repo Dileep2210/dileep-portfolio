@@ -1,8 +1,9 @@
 /**
  * Whitelisted icon registry. The CMS stores an icon *key*; it can never inject markup or load
- * arbitrary SVG. Unknown keys fall back to a neutral icon.
+ * arbitrary SVG. Brand/tech marks come from a small generated file (scripts/gen-brand-icons.mjs)
+ * instead of whole icon packs; UI icons come from lucide. Unknown keys fall back to a neutral icon.
  */
-import type { ComponentType } from "react";
+import { createElement, type ComponentType, type ReactNode } from "react";
 import {
   Bot,
   Building2,
@@ -24,79 +25,48 @@ import {
   Sparkles,
   Workflow,
 } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
-import {
-  SiAnthropic,
-  SiCloudinary,
-  SiCrewai,
-  SiCss,
-  SiDocker,
-  SiFastapi,
-  SiFlask,
-  SiGit,
-  SiGithub,
-  SiGooglegemini,
-  SiHtml5,
-  SiInstagram,
-  SiJavascript,
-  SiKubernetes,
-  SiLangchain,
-  SiN8N,
-  SiNextdotjs,
-  SiPostgresql,
-  SiPostman,
-  SiPython,
-  SiRailway,
-  SiRazorpay,
-  SiReact,
-  SiRedis,
-  SiSass,
-  SiSqlite,
-  SiStripe,
-  SiTailwindcss,
-  SiTypescript,
-  SiVercel,
-  SiVite,
-  SiX,
-  SiYoutube,
-} from "react-icons/si";
-import {
-  TbAdjustments,
-  TbApi,
-  TbBooks,
-  TbBrain,
-  TbBrandAws,
-  TbBrandVscode,
-  TbColorSwatch,
-  TbCone,
-  TbDatabaseCog,
-  TbDatabaseSearch,
-  TbLayersLinked,
-  TbMessage2Bolt,
-  TbNetwork,
-  TbPlugConnected,
-  TbShieldLock,
-  TbSparkles,
-  TbTopologyStar3,
-  TbVectorBezier,
-} from "react-icons/tb";
+import { BRAND_ICONS, type IconNode } from "./brandIconData";
 
-export type IconComponent = ComponentType<{ size?: number; className?: string; "aria-hidden"?: boolean }>;
+export type IconProps = { size?: number; className?: string; "aria-hidden"?: boolean; strokeWidth?: number };
+export type IconComponent = ComponentType<IconProps>;
+
+function renderNode(node: IconNode, key?: number): ReactNode {
+  const { tag, attr, child } = node;
+  return createElement(tag, { key, ...attr }, child?.map((c, i) => renderNode(c, i)));
+}
+
+function brand(name: string): IconComponent {
+  const data = BRAND_ICONS[name];
+  function BrandIcon({ size = 18, className, "aria-hidden": hidden = true }: IconProps) {
+    return (
+      <svg
+        {...data.attr}
+        width={size}
+        height={size}
+        className={className}
+        aria-hidden={hidden}
+        stroke={data.attr.stroke ?? "currentColor"}
+        fill={data.attr.fill ?? "currentColor"}
+        strokeWidth={data.attr.strokeWidth ?? "0"}
+      >
+        {data.child?.map((c, i) => renderNode(c, i))}
+      </svg>
+    );
+  }
+  BrandIcon.displayName = name;
+  return BrandIcon;
+}
+
+const brandEntries = Object.fromEntries(Object.keys(BRAND_ICONS).map((k) => [k, brand(k)]));
 
 export const ICONS: Record<string, IconComponent> = {
-  // tech
-  SiReact, SiTypescript, SiJavascript, SiHtml5, SiCss, SiTailwindcss, SiSass, SiVite, SiPython, SiFastapi, SiFlask,
-  SiRazorpay, SiPostgresql, SiSqlite, SiLangchain, SiCrewai, SiAnthropic, SiGooglegemini, SiDocker, SiVercel,
-  SiRailway, SiKubernetes, SiGit, SiGithub, SiPostman, SiN8N, SiNextdotjs, SiStripe, SiCloudinary, SiRedis,
-  TbApi, TbDatabaseCog, TbShieldLock, TbBrain, TbDatabaseSearch, TbBooks, TbTopologyStar3, TbPlugConnected, TbCone,
-  TbColorSwatch, TbVectorBezier, TbNetwork, TbLayersLinked, TbMessage2Bolt, TbSparkles, TbAdjustments, TbBrandAws,
-  TbBrandVscode,
+  ...brandEntries,
   // services / UI
   LayoutTemplate, Building2, ShoppingCart, Layers, LayoutDashboard, Server, Bot, MessageSquareText, FileSearch,
   Plug, Workflow, Cable, Paintbrush, Gauge, Rocket, Code2, Sparkles, Globe, Mail,
   // short aliases used by homepage data and social links
-  code: Code2, bot: Bot, rocket: Rocket, sparkles: Sparkles, github: FaGithub, linkedin: FaLinkedin, mail: Mail,
-  instagram: SiInstagram, x: SiX, twitter: SiX, youtube: SiYoutube, globe: Globe,
+  code: Code2, bot: Bot, rocket: Rocket, sparkles: Sparkles, github: brandEntries.FaGithub, linkedin: brandEntries.FaLinkedin,
+  mail: Mail, instagram: brandEntries.SiInstagram, x: brandEntries.SiX, twitter: brandEntries.SiX, youtube: brandEntries.SiYoutube, globe: Globe,
 };
 
 export const ICON_KEYS = Object.keys(ICONS).sort((a, b) => a.localeCompare(b));
@@ -104,3 +74,7 @@ export const ICON_KEYS = Object.keys(ICONS).sort((a, b) => a.localeCompare(b));
 export function iconFor(key: string | undefined | null, fallback: IconComponent = Sparkles): IconComponent {
   return (key && ICONS[key]) || fallback;
 }
+
+export const GithubIcon = brandEntries.FaGithub;
+export const LinkedinIcon = brandEntries.FaLinkedin;
+export const XIcon = brandEntries.SiX;

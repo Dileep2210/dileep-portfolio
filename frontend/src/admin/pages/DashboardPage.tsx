@@ -23,7 +23,7 @@ function Stat({ label, value, sub, icon: Icon, to }: { label: string; value: num
   return (
     <Link to={to} className="rounded-2xl border border-border bg-surface/70 p-5 transition hover:border-cyan/40">
       <div className="flex items-center justify-between">
-        <p className="text-xs uppercase tracking-wider text-mist">{label}</p>
+        <p className="text-xs text-mist">{label}</p>
         <Icon size={16} className="text-cyan" aria-hidden />
       </div>
       <p className="mt-3 font-display text-3xl font-semibold text-white">{value}</p>
@@ -41,7 +41,7 @@ function LeadsChart({ data }: { data: { week: string; count: number }[] }) {
         {data.map((d) => (
           <div key={d.week} className="flex flex-1 flex-col items-center gap-1.5">
             <span className="text-[11px] text-white/80">{d.count || ""}</span>
-            <div className="w-full rounded-t-md bg-gradient-to-t from-violet to-cyan" style={{ height: `${Math.max(3, (d.count / max) * 120)}px`, opacity: d.count ? 1 : 0.25 }} />
+            <div className={`w-full rounded-t-[4px] ${d.count ? "bg-accent" : "bg-surface-3"}`} style={{ height: `${Math.max(3, (d.count / max) * 120)}px` }} />
             <span className="text-[10px] text-mist">{formatDate(d.week, { month: "short", day: "numeric" })}</span>
           </div>
         ))}
@@ -72,7 +72,7 @@ export default function DashboardPage() {
         description="An overview of your website content and enquiries."
         actions={
           can("projects:write") && (
-            <Link to="/admin/projects/new" className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet to-cyan px-3.5 py-2 text-sm font-medium text-white">
+            <Link to="/admin/projects/new" className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-[#f39a55]">
               <Plus size={15} aria-hidden /> New project
             </Link>
           )

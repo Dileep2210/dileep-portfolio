@@ -380,7 +380,7 @@ test("admin: profile + website settings save and reflect publicly; bad values re
   await toast(admin, /Settings saved/);
   await page.goto("/about");
   await expect(page.getByText(`Headline ${S}`)).toBeVisible();
-  await expect(page.getByText("Hyderabad, India")).toBeVisible();
+  await expect(page.getByText("Hyderabad, India", { exact: true })).toBeVisible();
 
   allow = [/HTTP 422 PATCH .*\/admin\/settings/];
   await admin.locator("#f-email").fill("not-an-email");
@@ -572,7 +572,7 @@ test("admin: change password, forgot-password page, read-only viewer edit form",
   await p.getByRole("button", { name: "Sign in" }).click();
   await expect(p.getByRole("heading", { name: /welcome back/i })).toBeVisible();
   await p.goto("/admin/projects");
-  await p.locator("tbody tr").first().click();
+  await p.locator("tbody tr", { hasText: /\w/ }).first().click(); // skip loading placeholder rows
   await expect(p.getByText(/read-only access/)).toBeVisible();
   await other.close();
 });

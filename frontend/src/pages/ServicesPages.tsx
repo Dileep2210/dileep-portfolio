@@ -1,11 +1,11 @@
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock, Star } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock } from "lucide-react";
 import { Link, useParams } from "react-router";
 import CoverImage from "../components/CoverImage";
 import Markdown from "../components/Markdown";
 import PageHeader from "../components/PageHeader";
 import Seo from "../components/Seo";
-import SpotlightCard from "../components/SpotlightCard";
+import Reveal from "../components/Reveal";
+import { BrowserFrame } from "../components/Frames";
 import { CardGridSkeleton, EmptyState, ErrorState, Skeleton } from "../components/States";
 import { ApiError } from "../lib/api";
 import { formatPrice } from "../lib/format";
@@ -14,48 +14,100 @@ import { useService, useServices, useSite } from "../lib/queries";
 import type { Service } from "../lib/types";
 import NotFoundPage from "./NotFoundPage";
 
-function ServiceCard({ service, index }: { service: Service; index: number }) {
+type Field = { key: string; title: string; text: string; visual: () => React.ReactNode };
+
+/** Each field gets its own small illustration of what the work looks like. */
+const FIELDS: Field[] = [
+  {
+    key: "web",
+    title: "Websites & stores",
+    text: "Sites and shops people actually use: fast pages, real checkout, found on Google.",
+    visual: () => (
+      <BrowserFrame title="your-business.com" className="w-full">
+        <div className="space-y-2 p-4" aria-hidden>
+          <div className="h-3 w-2/3 rounded bg-surface-3" />
+          <div className="h-2 w-1/2 rounded bg-surface-2" />
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="h-10 rounded bg-surface-2" />
+            <div className="h-10 rounded bg-surface-2" />
+            <div className="h-10 rounded bg-accent/70" />
+          </div>
+        </div>
+      </BrowserFrame>
+    ),
+  },
+  {
+    key: "apps",
+    title: "Apps & backends",
+    text: "Dashboards, APIs and the database underneath, built to be maintained.",
+    visual: () => (
+      <div className="w-full overflow-hidden rounded-[14px] border border-border bg-ink-deep p-4 font-mono text-[11.5px] leading-5" aria-hidden>
+        <p className="text-muted">
+          <span className="text-accent">GET</span> /api/v1/orders?status=paid
+        </p>
+        <p className="mt-2 text-positive">200 OK · 42ms</p>
+        <p className="text-white/80">{'{ "items": 18, "total": "$2,940.00" }'}</p>
+      </div>
+    ),
+  },
+  {
+    key: "ai",
+    title: "AI & automation",
+    text: "LLM features grounded in your data, and agents that finish the task.",
+    visual: () => (
+      <div className="w-full space-y-2 rounded-[14px] border border-border bg-ink-deep p-4 text-[12px]" aria-hidden>
+        <p className="ml-auto w-fit max-w-[85%] rounded-lg bg-surface-2 px-3 py-1.5 text-white/90">What is our refund window?</p>
+        <p className="w-fit max-w-[85%] rounded-lg border border-border px-3 py-1.5 text-white/80">
+          7 days from delivery. <span className="font-mono text-[10.5px] text-accent">[returns.pdf p.2]</span>
+        </p>
+      </div>
+    ),
+  },
+];
+
+function fieldOf(service: Service): string {
+  const s = service.slug;
+  if (/(^|-)(ai|rag|llm|chatbot|workflow|automation)(-|$)/.test(s)) return "ai";
+  if (/(website|e-commerce|ecommerce|seo|redesign|deployment)/.test(s)) return "web";
+  return "apps";
+}
+
+function ServiceRow({ service, index }: { service: Service; index: number }) {
   const Icon = iconFor(service.icon);
   const price = formatPrice(service.starting_price, service.price_currency);
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: (index % 3) * 0.06 }}>
-      <SpotlightCard className="group relative flex h-full flex-col rounded-2xl border border-border bg-surface/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-violet/40 hover:bg-surface-2">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet/20 to-cyan/20 text-cyan">
-            <Icon size={20} aria-hidden />
+    <Reveal as="li" delay={(index % 4) * 40} className="border-b border-border">
+      <Link to={`/services/${service.slug}`} aria-labelledby={`svc-${service.id}`} className="group grid gap-x-6 gap-y-2 py-6 sm:grid-cols-[1fr_auto]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5">
+            <Icon size={18} strokeWidth={1.5} className="text-mist" aria-hidden />
+            <h3 id={`svc-${service.id}`} className="text-lg font-medium text-white transition-colors group-hover:text-accent">{service.title}</h3>
+            {service.featured && <span className="font-mono text-[11px] text-accent">popular</span>}
           </div>
-          {service.featured && (
-            <span className="flex items-center gap-1 rounded-full bg-violet/15 px-2 py-0.5 text-[11px] text-violet-200">
-              <Star size={11} aria-hidden /> Popular
-            </span>
-          )}
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-mist">{service.summary}</p>
         </div>
-        <h2 className="mt-4 font-display text-lg font-semibold text-white">
-          <Link to={`/services/${service.slug}`} className="after:absolute after:inset-0">
-            {service.title}
-          </Link>
-        </h2>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-mist">{service.summary}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-mist">
-          {price && <span className="font-medium text-white">From {price}</span>}
+        <span className="flex items-center gap-4 text-sm text-muted sm:justify-end">
+          {price && <span className="tabular text-white">from {price}</span>}
           {service.delivery_estimate && (
             <span className="inline-flex items-center gap-1">
-              <Clock size={12} aria-hidden /> {service.delivery_estimate}
+              <Clock size={13} strokeWidth={1.5} aria-hidden /> {service.delivery_estimate}
             </span>
           )}
-        </div>
-      </SpotlightCard>
-    </motion.div>
+          <ArrowUpRight size={18} strokeWidth={1.5} className="transition-[color,transform] duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
+        </span>
+      </Link>
+    </Reveal>
   );
 }
 
 export function ServicesPage() {
   const { data, isLoading, error, refetch } = useServices();
+  const groups = FIELDS.map((f) => ({ ...f, items: (data ?? []).filter((s) => fieldOf(s) === f.key) })).filter((g) => g.items.length);
   return (
     <>
       <Seo pageKey="services" title="Services" path="/services" />
       <PageHeader eyebrow="Services" title="What I can build for you" description="From a business website to a production AI feature — designed, built, tested and deployed by one developer." />
-      <section className="mx-auto max-w-6xl px-6 pb-28">
+      <section className="wrap pb-28">
         {isLoading ? (
           <CardGridSkeleton />
         ) : error ? (
@@ -63,19 +115,36 @@ export function ServicesPage() {
         ) : !data?.length ? (
           <EmptyState title="No services listed yet" />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {data.map((s, i) => (
-              <ServiceCard key={s.id} service={s} index={i} />
+          <div className="space-y-24">
+            {groups.map((g) => (
+              <section key={g.key} aria-labelledby={`field-${g.key}`} className="grid gap-10 lg:grid-cols-[0.8fr_1.6fr] lg:gap-16">
+                <Reveal className="lg:sticky lg:top-24 lg:self-start">
+                  <p className="path-label">
+                    <b>~/</b>
+                    {g.key}
+                  </p>
+                  <h2 id={`field-${g.key}`} className="display mt-3 text-4xl text-white">
+                    {g.title}
+                  </h2>
+                  <p className="mt-3 max-w-sm text-sm leading-relaxed text-mist">{g.text}</p>
+                  <div className="mt-6 max-w-sm">{g.visual()}</div>
+                </Reveal>
+                <ul className="border-t border-border">
+                  {g.items.map((s, i) => (
+                    <ServiceRow key={s.id} service={s} index={i} />
+                  ))}
+                </ul>
+              </section>
             ))}
           </div>
         )}
-        <div className="mt-14 flex flex-col items-center justify-between gap-6 rounded-3xl glass p-8 text-center sm:flex-row sm:text-left">
+        <div className="mt-24 flex flex-col items-start justify-between gap-6 rounded-[16px] border border-border bg-surface p-8 sm:flex-row sm:items-center">
           <div>
-            <p className="font-display text-lg font-semibold text-white">Not sure which one fits?</p>
+            <p className="text-lg font-medium text-white">Not sure which one fits?</p>
             <p className="mt-1 text-sm text-mist">Describe the problem — I will suggest the simplest thing that solves it.</p>
           </div>
-          <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet to-cyan px-6 py-3 text-sm font-semibold text-white">
-            Request a quote <ArrowUpRight size={16} aria-hidden />
+          <Link to="/contact" className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-accent px-5 text-sm font-medium text-ink transition-colors hover:bg-[#f39a55]">
+            Request a quote <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
           </Link>
         </div>
       </section>
@@ -107,7 +176,7 @@ export function ServiceDetailPage() {
   const price = formatPrice(s.starting_price, s.price_currency);
   const base = (site?.settings.site_url || window.location.origin).replace(/\/$/, "");
   return (
-    <article className="mx-auto max-w-4xl px-6 pb-28 pt-32">
+    <article className="mx-auto w-full max-w-5xl px-5 pb-28 pt-32 sm:px-8">
       <Seo
         title={s.seo_title || s.title}
         description={s.seo_description || s.summary}
@@ -127,16 +196,16 @@ export function ServiceDetailPage() {
         <ArrowLeft size={14} aria-hidden /> All services
       </Link>
       <header className="mt-6 flex items-start gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet to-cyan text-white">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] border border-border bg-surface text-accent">
           <Icon size={26} aria-hidden />
         </div>
         <div>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-white">{s.title}</h1>
+          <h1 className="display text-5xl text-white">{s.title}</h1>
           <p className="mt-3 text-lg text-mist">{s.summary}</p>
         </div>
       </header>
       {s.cover_url && (
-        <div className="mt-8 overflow-hidden rounded-3xl border border-border">
+        <div className="mt-8 overflow-hidden rounded-[16px] border border-border">
           <CoverImage src={s.cover_url} title={s.title} eager className="aspect-[16/8] w-full object-cover" />
         </div>
       )}
@@ -144,11 +213,11 @@ export function ServiceDetailPage() {
         <div>
           {s.features.length > 0 && (
             <section>
-              <h2 className="font-display text-xl font-semibold text-white">What's included</h2>
+              <h2 className="text-xl font-medium text-white">What's included</h2>
               <ul className="mt-4 space-y-2.5">
                 {s.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 text-sm text-white/90">
-                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden />
+                    <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-positive" aria-hidden />
                     {f}
                   </li>
                 ))}
@@ -157,10 +226,10 @@ export function ServiceDetailPage() {
           )}
           <Markdown className="mt-8">{s.content}</Markdown>
         </div>
-        <aside className="h-fit rounded-2xl border border-border bg-surface/60 p-5">
+        <aside className="h-fit rounded-[16px] border border-border bg-surface p-6 md:sticky md:top-24">
           {price ? (
             <p className="text-sm text-mist">
-              Starting from <span className="block font-display text-2xl font-semibold text-white">{price}</span>
+              Starting from <span className="tabular block text-3xl font-medium text-white">{price}</span>
               {s.price_note && <span className="text-xs">{s.price_note}</span>}
             </p>
           ) : (
@@ -173,10 +242,10 @@ export function ServiceDetailPage() {
           )}
           {s.tech_stack.length > 0 && (
             <div className="mt-4">
-              <p className="text-xs uppercase tracking-wider text-mist">Typical stack</p>
+              <p className="text-xs text-muted">Typical stack</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {s.tech_stack.map((t) => (
-                  <span key={t} className="rounded-full border border-border bg-white/5 px-2.5 py-0.5 text-xs text-white/90">
+                  <span key={t} className="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-white/90">
                     {t}
                   </span>
                 ))}
@@ -185,7 +254,7 @@ export function ServiceDetailPage() {
           )}
           <Link
             to={`/contact?service=${encodeURIComponent(s.slug)}`}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet to-cyan px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-5 text-sm font-medium text-ink transition-colors hover:bg-[#f39a55]"
           >
             Request a quote <ArrowUpRight size={15} aria-hidden />
           </Link>

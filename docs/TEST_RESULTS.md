@@ -73,6 +73,19 @@ Drives every admin module through the UI and fails on any page error, console er
 | Pressing Escape on a confirmation also closed the dialog underneath | Every open dialog handled Escape | Only the topmost dialog reacts |
 | First Tab on page load skipped "Skip to main content" | Focus was moved to `<main>` on the initial render, not only on route changes | Focus moves only on later navigations |
 
+## Redesign + performance pass (2026-11-27)
+
+| Measure | Before | After |
+|---|---|---|
+| Dev server, home page download | 41 MB (whole icon packs pre-bundled) | 1.2–5 MB, headline in ~1.0–1.3 s |
+| Production, home page download | 976 KB, Markdown chunk preloaded on every page | 608 KB, Markdown only on pages that render it |
+| Production, headline visible @10 Mbps | ~1.2 s | ~1.2 s (LCP 0.9–1.2 s) |
+| Runtime dependencies | framer-motion, lenis, react-icons (3 packs) | removed; 53 brand icons extracted to a 51 KB module |
+
+Layout checked at 375, 768, 1440, 1920 and 2560 px on every public page: no horizontal overflow, no console or page errors. Large screens now scale (wider container, 17–19 px root size from 1920 px) instead of a fixed 1152 px column.
+
+After the redesign: backend 194/194, frontend unit 20/20, E2E 42/42, lint clean, `npm audit` 0, `pip-audit` clean, Bandit no issues, gitleaks 0 findings in project files, no raw-HTML sinks in the frontend.
+
 ## Security scans
 
 | Tool | Scope | Result |

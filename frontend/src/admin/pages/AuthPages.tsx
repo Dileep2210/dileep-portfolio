@@ -14,7 +14,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
       <Seo title={title} path="/admin" noindex />
       <div className="w-full max-w-sm rounded-2xl border border-border bg-surface p-7 shadow-2xl">
         <div className="mb-6 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet to-cyan text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-border bg-surface-2 text-accent">
             <Lock size={18} aria-hidden />
           </span>
           <div>

@@ -1,113 +1,167 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Download } from "lucide-react";
 import { Link } from "react-router";
-import {
-  SiAnthropic,
-  SiFastapi,
-  SiLangchain,
-  SiPostgresql,
-  SiPython,
-  SiReact,
-  SiTypescript,
-  SiVite,
-} from "react-icons/si";
-import { TbSparkles } from "react-icons/tb";
-import Magnetic from "./Magnetic";
+import CoverImage from "./CoverImage";
 import { iconFor } from "../lib/icons";
+import { useProjects } from "../lib/queries";
+import { prefersReducedMotion, useInView } from "../lib/useInView";
 import type { HomepageSection, Site } from "../lib/types";
 
 type Cta = { label?: string; href?: string };
 
 function SmartLink({ href, className, children }: { href: string; className: string; children: React.ReactNode }) {
   return href.startsWith("/") ? (
-    <Link to={href} className={className}>{children}</Link>
+    <Link to={href} className={className}>
+      {children}
+    </Link>
   ) : (
-    <a href={href} className={className}>{children}</a>
+    <a href={href} className={className}>
+      {children}
+    </a>
   );
 }
 
-const floatingBadges = [
-  { icon: SiReact, label: "React", color: "#61DAFB", className: "left-0 top-6", delay: "0s" },
-  { icon: SiVite, label: "Vite", color: "#B473FA", className: "left-1/3 -top-2", delay: "-0.6s" },
-  { icon: SiTypescript, label: "TypeScript", color: "#3178C6", className: "right-2 top-6", delay: "-3.6s" },
-  { icon: SiPython, label: "Python", color: "#3776AB", className: "right-0 top-1/3", delay: "-2.4s" },
-  { icon: SiAnthropic, label: "Claude", color: "#D97757", className: "right-0 top-2/3", delay: "-1.8s" },
-  { icon: SiFastapi, label: "FastAPI", color: "#009688", className: "right-4 bottom-16", delay: "-1.2s" },
-  { icon: SiPostgresql, label: "PostgreSQL", color: "#4169E1", className: "right-1/3 -bottom-2", delay: "-3s" },
-  { icon: SiLangchain, label: "LangChain", color: "#3ECF8E", className: "left-0 top-1/2", delay: "-6s" },
-  { icon: TbSparkles, label: "GenAI", color: "#A78BFA", className: "left-2 bottom-10", delay: "-4.8s" },
-];
+// The code that actually handles this site's contact form (simplified for display).
+const CODE = `@router.post("/api/v1/public/contact", status_code=201)
+def contact(payload: ContactIn, db: Session = Depends(get_db)):
+    lead = create_lead(db, payload)     # stored first
+    notify_owner(lead)                  # then emailed
+    return {"ok": True}`;
 
-function useTextWidth(text: string, font: string) {
-  return useMemo(() => {
-    if (!text || !font) return 0;
-    const canvas = (useTextWidth as { _canvas?: HTMLCanvasElement })._canvas ??=
-      document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return 0;
-    ctx.font = font;
-    return ctx.measureText(text).width;
-  }, [text, font]);
+type Tab = "code" | "terminal" | "preview";
+
+function highlight(line: string) {
+  // Tiny, safe highlighter: returns spans, never HTML strings.
+  const parts = line.split(/(#.*$|"[^"]*"|\b(?:def|return|True)\b|@\w+(?:\.\w+)?)/g);
+  return parts.map((p, i) => {
+    if (!p) return null;
+    if (p.startsWith("#")) return <span key={i} className="text-muted">{p}</span>;
+    if (p.startsWith('"')) return <span key={i} className="text-[#c7b48a]">{p}</span>;
+    if (p.startsWith("@")) return <span key={i} className="text-accent">{p}</span>;
+    if (/^(def|return|True)$/.test(p)) return <span key={i} className="text-[#d39a6a]">{p}</span>;
+    return <span key={i}>{p}</span>;
+  });
 }
 
-function RotatingWords({ words }: { words: string[] }) {
-  const safeWords = words.length ? words : [""];
-  const [index, setIndex] = useState(0);
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const [metrics, setMetrics] = useState({ width: 0, basePx: 0, font: "" });
+/**
+ * The workbench: write the endpoint, ship it, see the live site. Plays once when visible.
+ * Uses the first featured project with a live URL as the "result" — real client work.
+ */
+function Workbench() {
+  const { ref, inView } = useInView<HTMLDivElement>({ rootMargin: "0px" });
+  const { data } = useProjects({ featured: true, page_size: 6 });
+  const live = data?.items.find((p) => p.live_url && p.cover_url) ?? data?.items[0];
+  const host = live?.live_url ? new URL(live.live_url).host.replace(/^www\./, "") : "your-site.com";
+  const [tab, setTab] = useState<Tab>("code");
+  const [typed, setTyped] = useState(0);
+  const [termLines, setTermLines] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const terminal = ["$ pytest -q", "194 passed", "$ git push origin main", `✓ deployed · ${host}`];
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setIndex((i) => (i + 1) % safeWords.length);
-    }, 2600);
-    return () => clearInterval(id);
-  }, [safeWords.length]);
-
-  useLayoutEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const measure = () => {
-      const cs = getComputedStyle(el);
-      const basePx = parseFloat(cs.fontSize);
-      setMetrics({
-        width: el.offsetWidth,
-        basePx,
-        font: `${cs.fontWeight} ${basePx}px ${cs.fontFamily}`,
-      });
+    if (!inView) return;
+    if (prefersReducedMotion()) {
+      setTyped(CODE.length);
+      setTermLines(terminal.length);
+      setTab("preview");
+      setAuto(false);
+      return;
+    }
+    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(setTimeout(() => !cancelled && fn(), ms));
+    let t = 300;
+    for (let i = 1; i <= CODE.length; i += 3) {
+      const n = Math.min(i + 2, CODE.length);
+      at(t, () => setTyped(n));
+      t += 14;
+    }
+    at(t + 500, () => setTab("terminal"));
+    terminal.forEach((_, i) => at(t + 800 + i * 450, () => setTermLines(i + 1)));
+    at(t + 800 + terminal.length * 450 + 500, () => {
+      setTab("preview");
+      setAuto(false);
+    });
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inView]);
 
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    document.fonts?.ready?.then(measure);
-    return () => ro.disconnect();
-  }, []);
-
-  const word = safeWords[index % safeWords.length];
-  const naturalWidth = useTextWidth(word, metrics.font);
-  const fontSize =
-    naturalWidth > 0 && metrics.width > 0 && naturalWidth > metrics.width
-      ? (metrics.basePx * metrics.width * 0.98) / naturalWidth
-      : undefined;
+  const shownCode = CODE.slice(0, typed);
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "code", label: "contact.py" },
+    { id: "terminal", label: "terminal" },
+    { id: "preview", label: host },
+  ];
 
   return (
-    <span ref={containerRef} className="block w-full">
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={word}
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -20, opacity: 0 }}
-          transition={{ duration: 0.45, ease: "easeInOut" }}
-          className="inline-block whitespace-nowrap text-gradient"
-          style={fontSize ? { fontSize: `${fontSize}px` } : undefined}
-        >
-          {word}
-        </motion.span>
-      </AnimatePresence>
-    </span>
+    <div ref={ref} className="overflow-hidden rounded-[16px] border border-border bg-ink-deep shadow-[0_32px_64px_-32px_rgb(0_0_0/0.7)]">
+      <div role="tablist" aria-label="Workbench" className="flex h-10 items-stretch border-b border-border">
+        <span className="flex items-center gap-1.5 px-3" aria-hidden>
+          <i className="h-2.5 w-2.5 rounded-full bg-surface-3" />
+          <i className="h-2.5 w-2.5 rounded-full bg-surface-3" />
+          <i className="h-2.5 w-2.5 rounded-full bg-surface-3" />
+        </span>
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => {
+              setAuto(false);
+              setTab(t.id);
+              setTyped(CODE.length);
+              setTermLines(terminal.length);
+            }}
+            className={`min-w-0 border-l border-border px-3 font-mono text-[11.5px] transition-colors duration-150 ${tab === t.id ? "bg-surface text-white" : "text-muted hover:text-white"}`}
+          >
+            <span className="block max-w-[11rem] truncate">{t.label}</span>
+          </button>
+        ))}
+      </div>
+      <div className="relative aspect-[16/11]" role="tabpanel">
+        {tab === "code" && (
+          <pre className="h-full overflow-hidden p-5 font-mono text-[12px] leading-6 text-white/90 sm:text-[13px]" aria-label="FastAPI contact endpoint">
+            <code>
+              {shownCode.split("\n").map((line, i) => (
+                <div key={i} className="flex">
+                  <span className="mr-4 w-4 shrink-0 select-none text-right text-muted/60">{i + 1}</span>
+                  <span className="whitespace-pre">{highlight(line)}</span>
+                </div>
+              ))}
+              {auto && <span className="caret ml-8" />}
+            </code>
+          </pre>
+        )}
+        {tab === "terminal" && (
+          <div className="h-full space-y-1 p-5 font-mono text-[12.5px] leading-6" aria-live="polite">
+            {terminal.slice(0, termLines).map((l) => (
+              <p key={l} className={l.startsWith("$") ? "text-white/90" : l.startsWith("✓") ? "text-positive" : "text-muted"}>
+                {l}
+              </p>
+            ))}
+            {termLines < terminal.length && <span className="caret" />}
+          </div>
+        )}
+        {tab === "preview" && (
+          <div className="h-full">
+            {live ? (
+              <Link to={`/projects/${live.slug}`} className="group block h-full" aria-label={`Open the ${live.title} case study`}>
+                <CoverImage src={live.cover_url} title={live.title} className="h-full w-full object-cover object-top" eager />
+                <span className="absolute bottom-3 left-3 rounded-md border border-border bg-ink/90 px-2.5 py-1 text-xs text-white transition-colors group-hover:bg-surface-2">
+                  {live.title} · live
+                </span>
+              </Link>
+            ) : (
+              <div className="h-full bg-surface" />
+            )}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -116,178 +170,67 @@ export default function Hero({ site, section }: { site: Site; section?: Homepage
   const data = (section?.data ?? {}) as { primary_cta?: Cta; secondary_cta?: Cta; resume_label?: string };
   const primary = { label: data.primary_cta?.label || "View My Projects", href: data.primary_cta?.href || "/projects" };
   const secondary = { label: data.secondary_cta?.label || "Hire Me", href: data.secondary_cta?.href || "/contact" };
-  const resume = site.resume_url;
-  const words = s.rotating_roles.length ? s.rotating_roles : [s.headline || "Full Stack Developer"];
-  const isDefaultPortrait = s.profile_image_url === "/images/profile.webp";
+  const headline = section?.title || s.headline;
+
   return (
-    <section
-      id="home"
-      className="relative flex min-h-screen items-center overflow-hidden pt-28 pb-20"
-    >
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 md:grid-cols-[1.15fr_0.85fr] md:items-center">
+    <section id="home" className="relative pb-16 pt-28 sm:pt-32 lg:flex lg:min-h-[min(100svh,60rem)] lg:items-center lg:pb-20 lg:pt-28">
+      <div className="wrap grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div className="min-w-0">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 font-mono text-xs text-mist"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
-            {s.availability || s.headline}
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
-          >
-            <span className="sr-only">{s.developer_name} — {section?.title || s.headline}. </span>
-            <span aria-hidden>
-              Hi, I'm {s.first_name || s.developer_name.split(" ")[0]} —
-              <br />
-              <RotatingWords words={words} />
-            </span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.22 }}
-            className="mt-6 max-w-xl text-base text-mist sm:text-lg"
-          >
-            {section?.subtitle || s.introduction || s.bio}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.34 }}
-            className="mt-8 flex flex-wrap items-center gap-4"
-          >
-            <Magnetic>
-              <SmartLink
-                href={primary.href}
-                className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet to-cyan px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet/30 transition-transform duration-300 hover:scale-105"
-              >
-                {primary.label}
-                <ArrowUpRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </SmartLink>
-            </Magnetic>
-            <Magnetic>
-              <SmartLink
-                href={secondary.href}
-                className="inline-flex items-center gap-2 rounded-full glass px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/30"
-              >
-                {secondary.label}
-              </SmartLink>
-            </Magnetic>
-            {resume && (
-              <a
-                href={resume}
-                download
-                className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-mist transition-colors hover:text-white"
-              >
-                <Download size={15} aria-hidden />
+          <p className="flex items-center gap-2 text-sm text-mist">
+            <span className="h-2 w-2 rounded-full bg-positive" aria-hidden />
+            {s.availability || "Available for new projects"}
+          </p>
+          <h1 className="mt-6">
+            <span className="block text-base font-medium text-mist">{s.developer_name}</span>
+            <span className="display mt-3 block text-[2.75rem] text-white sm:text-6xl xl:text-7xl">{headline}</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-mist">{section?.subtitle || s.introduction || s.bio}</p>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <SmartLink
+              href={primary.href}
+              className="group inline-flex h-12 items-center gap-2 rounded-[10px] bg-white px-5 text-sm font-medium text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.4)] transition-[transform,background-color] duration-150 hover:bg-white/90 active:scale-[0.98]"
+            >
+              {primary.label}
+              <ArrowRight size={16} strokeWidth={1.75} className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+            </SmartLink>
+            <SmartLink
+              href={secondary.href}
+              className="inline-flex h-12 items-center rounded-[10px] border border-border bg-surface px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-surface-2 active:scale-[0.98]"
+            >
+              {secondary.label}
+            </SmartLink>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
+            {site.resume_url && (
+              <a href={site.resume_url} download className="inline-flex items-center gap-2 transition-colors hover:text-white">
+                <Download size={16} strokeWidth={1.5} aria-hidden />
                 {data.resume_label || "Download Resume"}
               </a>
             )}
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.46 }}
-            className="mt-10 flex items-center gap-3"
-          >
-            {site.social_links.map((social) => {
-              const Icon = iconFor(social.icon);
-              return (
-                <a
-                  key={social.id}
-                  href={social.url}
-                  target={social.url.startsWith("mailto:") ? undefined : "_blank"}
-                  rel="noreferrer"
-                  aria-label={social.label}
-                  className="flex h-11 w-11 items-center justify-center rounded-full glass text-mist transition-all duration-300 hover:-translate-y-1 hover:text-white hover:shadow-lg hover:shadow-violet/20"
-                >
-                  <Icon size={18} aria-hidden />
-                </a>
-              );
-            })}
-          </motion.div>
+            <span className="flex items-center gap-1">
+              {site.social_links.map((social) => {
+                const Icon = iconFor(social.icon);
+                return (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    target={social.url.startsWith("mailto:") ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                    className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-surface hover:text-white"
+                  >
+                    <Icon size={17} aria-hidden />
+                  </a>
+                );
+              })}
+            </span>
+          </div>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.85, rotate: -3 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          className="relative mx-auto aspect-[4/5] w-full max-w-sm"
-        >
-          <div className="animate-float absolute inset-6 rounded-[3rem] bg-gradient-to-br from-violet via-indigo to-cyan opacity-30 blur-3xl" />
-          <div className="absolute bottom-2 left-1/2 h-10 w-3/4 -translate-x-1/2 rounded-full bg-violet/40 blur-2xl" />
-
-          <img
-            src={s.profile_image_url || "/images/profile.webp"}
-            srcSet={isDefaultPortrait ? "/images/profile-768.webp 768w, /images/profile.webp 960w" : undefined}
-            sizes="(min-width: 640px) 384px, 90vw"
-            width={960}
-            height={1280}
-            fetchPriority="high"
-            decoding="async"
-            alt={s.developer_name}
-            className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_25px_45px_rgba(99,102,241,0.35)]"
-          />
-
-          {floatingBadges.map((badge, i) => (
-            <motion.div
-              key={badge.label}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.9 + i * 0.1 }}
-              className={`absolute ${badge.className}`}
-            >
-              <div
-                className="animate-float glass flex items-center gap-2 rounded-2xl px-3 py-2 shadow-lg shadow-black/20"
-                style={{ animationDelay: badge.delay }}
-              >
-                <span
-                  className="flex h-6 w-6 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: `${badge.color}1a`, color: badge.color }}
-                >
-                  <badge.icon size={14} aria-hidden />
-                </span>
-                <span className="text-xs font-medium text-white/90">
-                  {badge.label}
-                </span>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+        <div className="min-w-0">
+          <Workbench />
+          <p className="mt-3 font-mono text-xs text-muted">Write it, test it, ship it — the endpoint behind this site's contact form</p>
+        </div>
       </div>
-
-      <motion.a
-        href="#about"
-        aria-label="Scroll to the about section"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.6 }}
-        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs text-mist sm:flex"
-      >
-        Scroll
-        <motion.span
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-        >
-          <ArrowDown size={16} />
-        </motion.span>
-      </motion.a>
     </section>
   );
 }

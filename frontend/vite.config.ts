@@ -22,17 +22,6 @@ export default defineConfig({
   server: { proxy },
   // VITE_ALLOWED_HOSTS lets a local scanner container (e.g. host.docker.internal) reach `vite preview`.
   preview: { proxy, headers: previewHeaders, allowedHosts: process.env.VITE_ALLOWED_HOSTS?.split(",") },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes("node_modules/react-icons")) return "icons";
-          if (id.includes("node_modules/framer-motion")) return "motion";
-          if (id.includes("react-markdown") || id.includes("micromark") || id.includes("mdast") || id.includes("unified")) return "markdown";
-        },
-      },
-    },
-  },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],

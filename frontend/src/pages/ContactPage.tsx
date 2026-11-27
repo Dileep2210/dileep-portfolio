@@ -94,7 +94,7 @@ function TestimonialForm() {
       </label>
       {errors.consent && <p className="text-xs text-red-300 sm:col-span-2">{errors.consent.message}</p>}
       {failure && <p role="alert" className="text-sm text-red-300 sm:col-span-2">{failure}</p>}
-      <button type="submit" disabled={isSubmitting} className="inline-flex w-fit items-center gap-2 rounded-full glass px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+      <button type="submit" disabled={isSubmitting} className="inline-flex w-fit items-center gap-2 rounded-[10px] border border-border bg-surface transition-colors hover:bg-surface-2 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60">
         {isSubmitting && <Loader2 size={14} className="animate-spin" aria-hidden />} Submit for review
       </button>
     </form>
@@ -127,15 +127,15 @@ export default function ContactPage() {
       <Seo pageKey="contact" title="Contact" path="/contact" />
       <PageHeader eyebrow="Contact" title={s.contact_cta_title || "Let's work together"} description={s.contact_cta_text} />
       <section className="mx-auto grid max-w-6xl gap-8 px-6 pb-20 lg:grid-cols-[1.5fr_0.8fr]">
-        <div className="glass relative rounded-3xl p-6 sm:p-8">
+        <div className="relative rounded-[16px] border border-border bg-surface p-6 sm:p-8">
           <ContactForm services={services} budgets={s.budget_options} defaultServiceSlug={params.get("service") ?? undefined} />
         </div>
         <aside className="space-y-4">
           {s.email && (
             <div className="rounded-2xl border border-border bg-surface/60 p-5">
-              <p className="text-xs uppercase tracking-wider text-mist">Email</p>
+              <p className="text-xs text-muted">Email</p>
               <div className="mt-1 flex items-center justify-between gap-2">
-                <a href={`mailto:${s.email}`} className="break-all text-sm font-medium text-white hover:text-cyan">
+                <a href={`mailto:${s.email}`} className="break-all text-sm font-medium text-white hover:text-accent">
                   {s.email}
                 </a>
                 <button
@@ -150,7 +150,7 @@ export default function ContactPage() {
                       /* clipboard unavailable */
                     }
                   }}
-                  className="rounded-full p-2 text-mist hover:text-white"
+                  className="rounded-lg p-2 text-mist hover:text-white"
                 >
                   {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
                 </button>
@@ -159,20 +159,20 @@ export default function ContactPage() {
           )}
           {s.location && (
             <p className="flex items-center gap-2 rounded-2xl border border-border bg-surface/60 p-5 text-sm text-white">
-              <MapPin size={16} className="text-cyan" aria-hidden /> {s.location}
+              <MapPin size={16} className="text-accent" aria-hidden /> {s.location}
             </p>
           )}
           <div className="flex flex-wrap gap-2">
             {site.social_links.map((l) => {
               const Icon = iconFor(l.icon);
               return (
-                <a key={l.id} href={l.url} target={l.url.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-sm text-white">
+                <a key={l.id} href={l.url} target={l.url.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[10px] border border-border bg-surface transition-colors hover:bg-surface-2 px-4 py-2 text-sm text-white">
                   <Icon size={15} aria-hidden /> {l.label}
                 </a>
               );
             })}
             {site.resume_url && (
-              <a href={site.resume_url} download className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-sm text-white">
+              <a href={site.resume_url} download className="inline-flex items-center gap-2 rounded-[10px] border border-border bg-surface transition-colors hover:bg-surface-2 px-4 py-2 text-sm text-white">
                 <Download size={15} aria-hidden /> Resume
               </a>
             )}
@@ -188,9 +188,9 @@ export default function ContactPage() {
       </section>
       {s.show_testimonial_form && (
         <section className="mx-auto max-w-3xl px-6 pb-28">
-          <h2 className="font-display text-2xl font-semibold text-white">Worked with me? Leave a testimonial</h2>
+          <h2 className="text-2xl font-medium text-white">Worked with me? Leave a testimonial</h2>
           <p className="mt-2 text-sm text-mist">Every testimonial is reviewed before it appears on the site.</p>
-          <div className="mt-6 rounded-3xl border border-border bg-surface/40 p-6">
+          <div className="mt-6 rounded-[16px] border border-border bg-surface p-6">
             <TestimonialForm />
           </div>
         </section>
