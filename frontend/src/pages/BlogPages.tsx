@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Calendar, Check, Clock, Link2, Search } from "lucide-react";
+import { LinkedinIcon as FaLinkedin, XIcon as FaXTwitter } from "../lib/icons";
 import { Link, useParams } from "react-router";
 import CoverImage from "../components/CoverImage";
 import Markdown from "../components/Markdown";
@@ -8,7 +9,6 @@ import Seo from "../components/Seo";
 import { CardGridSkeleton, EmptyState, ErrorState, Skeleton } from "../components/States";
 import { ApiError } from "../lib/api";
 import { formatDate } from "../lib/format";
-import { LinkedinIcon, XIcon } from "../lib/icons";
 import { useUrlFilters } from "../lib/useUrlFilters";
 import { useBlog, useBlogCategories, useBlogPost, useSite } from "../lib/queries";
 import type { BlogPost } from "../lib/types";
@@ -18,15 +18,15 @@ const PAGE_SIZE = 9;
 
 function PostCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[14px] border border-border bg-surface transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-border-strong">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface/60 transition-all hover:-translate-y-1 hover:border-cyan/40">
       <CoverImage src={post.cover_url} title={post.title} className="aspect-[16/9] w-full object-cover" />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-3 text-xs text-mist">
-          {post.category && <span className="font-mono text-muted">{post.category.name}</span>}
+          {post.category && <span className="font-mono uppercase tracking-wider text-cyan">{post.category.name}</span>}
           <span>{formatDate(post.published_at)}</span>
           <span>{post.reading_minutes} min read</span>
         </div>
-        <h2 className="mt-2 text-lg font-medium text-white transition-colors group-hover:text-accent">
+        <h2 className="mt-2 font-display text-lg font-semibold text-white">
           <Link to={`/blog/${post.slug}`} className="after:absolute after:inset-0">
             {post.title}
           </Link>
@@ -58,7 +58,7 @@ export function BlogPage() {
     <>
       <Seo pageKey="blog" title="Blog" path="/blog" />
       <PageHeader eyebrow="Blog" title="Notes on full-stack & AI engineering" description="React, Python, FastAPI, PostgreSQL, RAG, LLMs and application security — written from real projects." />
-      <section className="wrap pb-28">
+      <section className="mx-auto max-w-6xl px-6 pb-28">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <label className="relative flex-1">
             <span className="sr-only">Search articles</span>
@@ -68,7 +68,7 @@ export function BlogPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search articles…"
-              className="w-full rounded-[10px] border border-border bg-surface py-2.5 pl-9 pr-3 text-sm text-white outline-none focus:border-cyan/60"
+              className="w-full rounded-xl border border-border bg-white/[0.03] py-2.5 pl-9 pr-3 text-sm text-white outline-none focus:border-cyan/60"
             />
           </label>
         </div>
@@ -80,7 +80,7 @@ export function BlogPage() {
                 type="button"
                 aria-pressed={category === c.slug}
                 onClick={() => update({ category: c.slug, page: "" })}
-                className={`rounded-md px-3 py-1.5 text-sm transition-colors duration-150 ${category === c.slug ? "bg-surface-2 text-white" : "text-muted hover:text-white"}`}
+                className={`rounded-full px-4 py-1.5 text-sm ${category === c.slug ? "bg-white text-ink" : "border border-border text-mist hover:text-white"}`}
               >
                 {c.name}
               </button>
@@ -112,13 +112,13 @@ export function BlogPage() {
         </div>
         {pages > 1 && (
           <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-2">
-            <button type="button" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })} className="rounded-[8px] border border-border px-4 py-2 text-sm text-white transition-colors hover:bg-surface disabled:opacity-40">
+            <button type="button" disabled={page <= 1} onClick={() => update({ page: String(page - 1) })} className="rounded-full border border-border px-4 py-2 text-sm text-white disabled:opacity-40">
               Previous
             </button>
             <span className="px-3 text-sm text-mist">
               Page {page} of {pages}
             </span>
-            <button type="button" disabled={page >= pages} onClick={() => update({ page: String(page + 1) })} className="rounded-[8px] border border-border px-4 py-2 text-sm text-white transition-colors hover:bg-surface disabled:opacity-40">
+            <button type="button" disabled={page >= pages} onClick={() => update({ page: String(page + 1) })} className="rounded-full border border-border px-4 py-2 text-sm text-white disabled:opacity-40">
               Next
             </button>
           </nav>
@@ -133,11 +133,11 @@ function ShareButtons({ url, title }: { url: string; title: string }) {
   const enc = encodeURIComponent;
   return (
     <div className="flex items-center gap-2" aria-label="Share this article">
-      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-mist transition-colors hover:bg-surface hover:text-white">
-        <LinkedinIcon size={15} aria-hidden />
+      <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" className="flex h-9 w-9 items-center justify-center rounded-full glass text-mist hover:text-white">
+        <FaLinkedin size={15} aria-hidden />
       </a>
-      <a href={`https://x.com/intent/post?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X" className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-mist transition-colors hover:bg-surface hover:text-white">
-        <XIcon size={14} aria-hidden />
+      <a href={`https://x.com/intent/post?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer" aria-label="Share on X" className="flex h-9 w-9 items-center justify-center rounded-full glass text-mist hover:text-white">
+        <FaXTwitter size={14} aria-hidden />
       </a>
       <button
         type="button"
@@ -151,7 +151,7 @@ function ShareButtons({ url, title }: { url: string; title: string }) {
             /* clipboard unavailable */
           }
         }}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-mist transition-colors hover:bg-surface hover:text-white"
+        className="flex h-9 w-9 items-center justify-center rounded-full glass text-mist hover:text-white"
       >
         {copied ? <Check size={15} aria-hidden /> : <Link2 size={15} aria-hidden />}
       </button>
@@ -183,7 +183,7 @@ export function BlogPostPage() {
   const base = (site?.settings.site_url || window.location.origin).replace(/\/$/, "");
   const url = `${base}/blog/${post.slug}`;
   return (
-    <article className="mx-auto w-full max-w-3xl px-5 pb-28 pt-32 sm:px-8">
+    <article className="mx-auto max-w-3xl px-6 pb-28 pt-32">
       <Seo
         title={post.seo_title || post.title}
         description={post.seo_description || post.excerpt}
@@ -209,11 +209,11 @@ export function BlogPostPage() {
       </Link>
       <header className="mt-6">
         {post.category && (
-          <Link to={`/blog?category=${post.category.slug}`} className="font-mono text-xs text-muted">
+          <Link to={`/blog?category=${post.category.slug}`} className="font-mono text-xs uppercase tracking-wider text-cyan">
             {post.category.name}
           </Link>
         )}
-        <h1 className="display mt-4 text-5xl text-white sm:text-6xl">{post.title}</h1>
+        <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">{post.title}</h1>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm text-mist">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-1.5">
@@ -228,7 +228,7 @@ export function BlogPostPage() {
         </div>
       </header>
       {post.cover_url && (
-        <div className="mt-8 overflow-hidden rounded-[16px] border border-border">
+        <div className="mt-8 overflow-hidden rounded-3xl border border-border">
           <CoverImage src={post.cover_url} title={post.title} eager className="aspect-[16/8] w-full object-cover" />
         </div>
       )}
@@ -237,7 +237,7 @@ export function BlogPostPage() {
         <ul className="mt-10 flex flex-wrap gap-2" aria-label="Tags">
           {post.tags.map((t) => (
             <li key={t}>
-              <Link to={`/blog?tag=${encodeURIComponent(t.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}`} className="rounded-md border border-border px-2.5 py-1 font-mono text-xs text-mist transition-colors hover:text-white">
+              <Link to={`/blog?tag=${encodeURIComponent(t.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}`} className="rounded-full border border-border px-3 py-1 text-xs text-mist hover:text-white">
                 #{t}
               </Link>
             </li>
@@ -246,7 +246,7 @@ export function BlogPostPage() {
       )}
       {related.length > 0 && (
         <section className="mt-16">
-          <h2 className="text-2xl font-medium text-white">Related articles</h2>
+          <h2 className="font-display text-2xl font-semibold text-white">Related articles</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {related.map((r) => (
               <PostCard key={r.id} post={r} />

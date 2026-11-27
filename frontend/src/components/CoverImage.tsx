@@ -8,9 +8,9 @@ export default function CoverImage({ src, title, className = "", eager = false }
       <div
         role="img"
         aria-label={`${title} cover`}
-        className={`flex items-center justify-center bg-surface-2 ${className}`}
+        className={`flex items-center justify-center bg-gradient-to-br from-violet/30 via-indigo/20 to-cyan/25 ${className}`}
       >
-        <span className="display px-4 text-center text-3xl text-white/70">{title}</span>
+        <span className="px-4 text-center font-display text-lg font-semibold text-white/80">{title}</span>
       </div>
     );
   }

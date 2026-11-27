@@ -27,7 +27,7 @@ export function ErrorState({ error, onRetry, title = "Could not load this conten
       <p className="font-medium text-white">{title}</p>
       <p className="max-w-md text-sm text-mist">{errorMessage(error)}</p>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="inline-flex items-center gap-2 rounded-[10px] border border-border bg-surface transition-colors hover:bg-surface-2 px-4 py-2 text-sm text-white hover:border-white/30">
+        <button type="button" onClick={onRetry} className="inline-flex items-center gap-2 rounded-full glass px-4 py-2 text-sm text-white hover:border-white/30">
           <RefreshCw size={14} aria-hidden /> Try again
         </button>
       )}

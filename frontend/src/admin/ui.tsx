@@ -21,7 +21,7 @@ import { ApiError, api, errorMessage } from "../lib/api";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-ink hover:bg-[#f39a55]",
+  primary: "bg-gradient-to-r from-violet to-cyan text-white shadow shadow-violet/20 hover:brightness-110",
   secondary: "border border-border bg-white/[0.04] text-white hover:bg-white/[0.08]",
   danger: "bg-red-500/90 text-white hover:bg-red-500",
   ghost: "text-mist hover:bg-white/[0.06] hover:text-white",
@@ -86,7 +86,7 @@ const BADGE = {
   gray: "bg-white/10 text-mist",
 };
 export function Badge({ tone = "gray", children }: { tone?: keyof typeof BADGE; children: ReactNode }) {
-  return <span className={`inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${BADGE[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${BADGE[tone]}`}>{children}</span>;
 }
 
 export function Card({ title, actions, children, className = "" }: { title?: string; actions?: ReactNode; children: ReactNode; className?: string }) {

@@ -169,7 +169,7 @@ export function LeadDetailPage() {
             <div><dt className="text-xs text-mist">Budget</dt><dd className="text-white">{lead.budget || "—"}</dd></div>
             <div><dt className="text-xs text-mist">Prefers</dt><dd className="text-white">{lead.preferred_contact}</dd></div>
           </dl>
-          <h3 className="mt-5 text-xs text-mist">Message</h3>
+          <h3 className="mt-5 text-xs uppercase tracking-wider text-mist">Message</h3>
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-white/90">{lead.message}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <a href={`mailto:${lead.email}`} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm text-white hover:bg-white/5">

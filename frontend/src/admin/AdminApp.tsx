@@ -98,7 +98,7 @@ function AdminLayout() {
       </a>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface/95 lg:flex">
         <Link to="/admin" className="flex items-center gap-2 border-b border-border px-5 py-4 font-display text-sm font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-border bg-surface-2 font-mono text-xs text-accent">~/</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet to-cyan text-xs">DP</span>
           Portfolio CMS
         </Link>
         <div className="flex-1 overflow-y-auto">

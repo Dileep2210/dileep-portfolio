@@ -35,7 +35,7 @@ export type ContactValues = z.infer<typeof contactSchema>;
 type Props = { services: Service[]; budgets: string[]; defaultServiceSlug?: string };
 
 const field =
-  "w-full rounded-[10px] border border-border bg-surface px-4 py-3 text-sm text-white placeholder:text-mist/60 outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/15 aria-[invalid=true]:border-red-400/70";
+  "w-full rounded-xl border border-border bg-white/[0.03] px-4 py-3 text-sm text-white placeholder:text-mist/60 outline-none transition focus:border-cyan/60 focus:ring-2 focus:ring-cyan/20 aria-[invalid=true]:border-red-400/70";
 
 export default function ContactForm({ services, budgets, defaultServiceSlug }: Props) {
   const startedAt = useRef(Date.now());
@@ -159,7 +159,7 @@ export default function ContactForm({ services, budgets, defaultServiceSlug }: P
         <legend className="mb-2 text-sm text-white/90">Preferred contact method</legend>
         <div className="flex flex-wrap gap-3">
           {(["email", "phone", "whatsapp"] as const).map((m) => (
-            <label key={m} className="flex cursor-pointer items-center gap-2 rounded-[8px] border border-border px-4 py-2 text-sm text-mist transition-colors has-[:checked]:border-accent/60 has-[:checked]:bg-surface-2 has-[:checked]:text-white">
+            <label key={m} className="flex cursor-pointer items-center gap-2 rounded-full border border-border px-4 py-2 text-sm text-mist has-[:checked]:border-cyan/60 has-[:checked]:text-white">
               <input type="radio" value={m} {...register("preferred_contact")} className="accent-cyan-400" />
               {m === "whatsapp" ? "WhatsApp" : m[0].toUpperCase() + m.slice(1)}
             </label>
@@ -180,7 +180,7 @@ export default function ContactForm({ services, budgets, defaultServiceSlug }: P
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-6 text-sm font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-[#f39a55] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet to-cyan px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {isSubmitting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden />}
           {isSubmitting ? "Sending…" : "Send message"}

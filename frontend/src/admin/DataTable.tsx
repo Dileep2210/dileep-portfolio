@@ -68,7 +68,7 @@ export default function DataTable<T>({ columns, data, loading, error, onRetry, s
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="border-b border-border text-xs text-mist">
+            <tr className="border-b border-border text-xs uppercase tracking-wider text-mist">
               {columns.map((c) => (
                 <th key={c.key} scope="col" className={`px-4 py-3 font-medium ${c.className ?? ""}`} aria-sort={sortName === c.key ? (desc ? "descending" : "ascending") : undefined}>
                   {c.sortable ? (
