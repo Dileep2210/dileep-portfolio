@@ -8,7 +8,7 @@ from .config import get_settings
 
 
 def _normalise(url: str) -> str:
-    # Railway/Heroku style URLs -> SQLAlchemy psycopg3 driver.
+    # postgres:// and postgresql:// URLs (Neon, Render, Heroku style) -> SQLAlchemy psycopg3 driver.
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             return "postgresql+psycopg://" + url[len(prefix):]

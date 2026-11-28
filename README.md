@@ -6,7 +6,7 @@ A dynamic developer portfolio with its own admin CMS.
 |---|---|---|
 | Public site + admin dashboard | React 19, TypeScript, Vite, Tailwind 4, Framer Motion, React Router, TanStack Query, React Hook Form + Zod | `frontend/` |
 | API | Python, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL, Argon2, JWT cookies | `backend/` |
-| Hosting | Vercel (site, rewrites `/api/*`) → Railway (API + PostgreSQL), Cloudinary (media), Brevo (email) | |
+| Hosting | Vercel (site, rewrites `/api/*`) → Render (API, free plan) → Neon (PostgreSQL, free), Cloudinary (media), Brevo (email) | |
 
 Everything on the site — profile, homepage sections, projects, services, testimonials, skills, experience, blog, navigation, social links, SEO, resume — is managed at **`/admin`**. Content changes appear without rebuilding the frontend.
 
@@ -19,7 +19,7 @@ Everything on the site — profile, homepage sections, projects, services, testi
 | [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Tables, constraints, migrations |
 | [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md) | Conventions + every endpoint |
 | [docs/SECURITY_PLAN.md](docs/SECURITY_PLAN.md) | Threat model and controls |
-| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Railway/Vercel setup, first admin, backups, rollback, local dev |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Render + Neon + Vercel setup, first admin, backups, rollback, local dev |
 | [docs/ADMIN_USER_GUIDE.md](docs/ADMIN_USER_GUIDE.md) | Using the dashboard |
 | [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | What was tested and the results |
 | [docs/SECURITY_RECOMMENDATIONS.md](docs/SECURITY_RECOMMENDATIONS.md) | Remaining risks and next steps |

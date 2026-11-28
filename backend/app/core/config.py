@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     rate_limit_login: str = "10/minute;50/hour"
     rate_limit_storage_uri: str = "memory://"
     # Number of trusted reverse proxies in front of the API that append to X-Forwarded-For.
-    # Railway only: 1. Vercel rewrite -> Railway: 2. Set 0 to ignore the header.
+    # Render only: 1. Vercel rewrite -> Render: 2. Set 0 to ignore the header.
     trusted_proxy_hops: int = 1
     turnstile_secret_key: str = ""
     min_form_fill_ms: int = 2500

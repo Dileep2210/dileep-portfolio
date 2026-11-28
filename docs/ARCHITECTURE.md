@@ -7,12 +7,12 @@
 Browser ──HTTPS──►     │  static SPA (React)          rewrites: /api/*  /sitemap.xml  /media/* ──┐  │
                        └────────────────────────────────────────────────────────────────────────┼──┘
                                                                                                   ▼
-                                                          FastAPI on Railway ──► PostgreSQL (Railway)
+                                                          FastAPI on Render ──► PostgreSQL (Neon)
                                                                  │  └──► Cloudinary (media uploads)
                                                                  └──► SMTP (Brevo): lead + security mail
 ```
 
-**Why the rewrite:** admin auth uses HttpOnly cookies. If the SPA called the Railway domain directly the cookies would be third-party and blocked by Safari/Chrome. Proxying `/api/*` through Vercel makes every call same-origin, so cookies can be `SameSite=Lax` and CORS is not needed for the browser at all (CORS stays configured, deny-by-default, for the legacy cross-origin contact form).
+**Why the rewrite:** admin auth uses HttpOnly cookies. If the SPA called the Render domain directly the cookies would be third-party and blocked by Safari/Chrome. Proxying `/api/*` through Vercel makes every call same-origin, so cookies can be `SameSite=Lax` and CORS is not needed for the browser at all (CORS stays configured, deny-by-default, for the legacy cross-origin contact form).
 
 ## Backend layout (`backend/`)
 
@@ -76,4 +76,4 @@ Admin edit → `PUT /api/v1/admin/...` (cookie + CSRF + permission check) → tr
 ## Known architectural limits
 
 - SPA: crawlers that do not execute JavaScript see the shell only. Google renders JS; social preview bots get the default OG tags from `index.html`. Pre-rendering is a documented follow-up.
-- Rate limits and the login throttle are in-process (single Railway instance). Use Redis (`RATE_LIMIT_STORAGE_URI`) before scaling out.
+- Rate limits and the login throttle are in-process (single Render instance). Use Redis (`RATE_LIMIT_STORAGE_URI`) before scaling out.

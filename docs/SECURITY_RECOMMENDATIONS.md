@@ -5,18 +5,18 @@ This application has been hardened and tested (see `FINAL_AUDIT_REPORT.md`), but
 ## Do before / at go-live
 
 1. **Turn on two-factor authentication** for every Super Admin immediately after first sign-in.
-2. **Strong, unique `SECRET_KEY`** (48+ random chars) set only in Railway. Rotating it signs everyone out and invalidates 2FA enrolments (users must re-enrol) — rotate only if leaked.
+2. **Strong, unique `SECRET_KEY`** (48+ random chars) set only in Render (render.yaml generates one). Rotating it signs everyone out and invalidates 2FA enrolments (users must re-enrol) — rotate only if leaked.
 3. **Configure SMTP** (Brevo) so password-reset, invitation and security-notice emails work. Without it, password reset is unavailable and invitations must be shared manually.
-4. **Replace the Railway URL in `frontend/vercel.json`** and set `PUBLIC_SITE_ORIGIN` exactly to the production origin; set `TRUSTED_PROXY_HOPS=2` so rate limits key on the real client IP.
-5. **Database backups**: enable Railway backups or schedule `pg_dump` (see `DEPLOYMENT_GUIDE.md` §8) and test a restore once.
-6. **Cloudinary**: use a dedicated account/folder; keep the API secret only in Railway.
+4. **Replace the Render API placeholder in `frontend/vercel.json`** and set `PUBLIC_SITE_ORIGIN` exactly to the production origin; set `TRUSTED_PROXY_HOPS=2` so rate limits key on the real client IP.
+5. **Database backups**: Neon's free plan keeps only a short restore window, so schedule `pg_dump` (see `DEPLOYMENT_GUIDE.md` §8) and test a restore once.
+6. **Cloudinary**: use a dedicated account/folder; keep the API secret only in Render.
 7. **Custom domain**: once you have one, submit it to the HSTS preload list (the header already sends `preload`) and update `site_url`, `PUBLIC_SITE_ORIGIN` and the Vercel domain.
 
 ## Known limitations (accepted, documented)
 
 | # | Limitation | Risk | Mitigation / next step |
 |---|---|---|---|
-| L1 | Rate limits, login throttles and lockout counters are per-instance in memory (`slowapi`), reset on deploy. | Low with one Railway instance | Set `RATE_LIMIT_STORAGE_URI=redis://…` before scaling to >1 instance. Add a Vercel/Cloudflare edge rate limit for bots. |
+| L1 | Rate limits, login throttles and lockout counters are per-instance in memory (`slowapi`), reset on deploy. | Low with one Render instance | Set `RATE_LIMIT_STORAGE_URI=redis://…` before scaling to >1 instance. Add a Vercel/Cloudflare edge rate limit for bots. |
 | L2 | No CAPTCHA by default; spam protection is honeypot + minimum fill time + rate limits. | Low–medium (contact spam) | Backend supports Cloudflare Turnstile (`TURNSTILE_SECRET_KEY`); the frontend widget is not wired yet — add it if spam appears. |
 | L3 | 2FA has no one-time recovery codes. | Medium for a single admin | Keep a second Super Admin, or use the CLI recovery path in the admin guide. Recovery codes are a sensible next feature. |
 | L4 | Account lockout can be triggered by an attacker who knows the admin email (denial of sign-in for 15 min). | Low | Lockout is time-boxed; per-IP rate limits apply first; another admin can unlock. |

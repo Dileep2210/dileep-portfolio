@@ -1,6 +1,6 @@
 # Final Audit Report — Portfolio CMS
 
-Branch `feat/cms`, 2026-11-16. Status: **implemented and tested locally; not deployed.** Deployment needs your approval and credentials (Railway, Cloudinary, SMTP).
+Branch `feat/cms`, 2026-11-16. Status: **implemented and tested locally; not deployed.** Deployment needs your approval and credentials (Render, Neon, Cloudinary, SMTP).
 
 ## 1. Existing architecture findings
 
@@ -61,8 +61,8 @@ Baseline on the local production build (48 URLs): 0 FAIL, 7 WARN. On the API: 0 
 
 ## 13. Remaining issues / what needs you
 
-1. **Credentials**: Railway (API + Postgres), Cloudinary URL, Brevo SMTP — not configured; email and Cloudinary are implemented but untested against the real services.
-2. **`frontend/vercel.json`**: replace the Railway placeholder URL.
+1. **Credentials**: Render (API) + Neon (Postgres), Cloudinary URL, Brevo SMTP — not configured; email and Cloudinary are implemented but untested against the real services.
+2. **`frontend/vercel.json`**: replace the Render API placeholder URL.
 3. **Vercel Root Directory → `frontend`** before merging to `main`.
 4. **Confirm MRS details**: client name "MRS Ladies Fashion" is shown publicly and the case study says you built the whole platform — confirm both are OK with the client. No timeline is shown (not confirmed).
 5. **CartInMinutes** has no cover image or public link (private repo, no live demo) — upload a screenshot in the admin, or make the repo public and add the link.
@@ -72,15 +72,15 @@ Baseline on the local production build (48 URLs): 0 FAIL, 7 WARN. On the API: 0 
 
 ## 14. Deployment instructions
 
-`DEPLOYMENT_GUIDE.md` (Postgres → Cloudinary → Railway API with pre-deploy migration → seed + create admin → Vercel → verify → monitoring, backup, rollback, local dev).
+`DEPLOYMENT_GUIDE.md` (Neon Postgres → Cloudinary → Render API via render.yaml, migration at start-up → seed + create admin from your machine → Vercel → verify → monitoring, backup, rollback, local dev).
 
 ## 15. Environment variables required
 
-Backend (Railway): `APP_ENV=production`, `SECRET_KEY`, `DATABASE_URL`, `PUBLIC_SITE_ORIGIN`, `COOKIE_SECURE=true`, `TRUSTED_PROXY_HOPS=2`, `STORAGE_BACKEND=cloudinary`, `CLOUDINARY_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_FROM_NAME`, `CONTACT_RECEIVER_EMAIL`. Optional: `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_*`, `RATE_LIMIT_STORAGE_URI`, session tuning. Template: `backend/.env.example`. Frontend: none.
+Backend (Render): `APP_ENV=production`, `SECRET_KEY`, `DATABASE_URL`, `PUBLIC_SITE_ORIGIN`, `COOKIE_SECURE=true`, `TRUSTED_PROXY_HOPS=2`, `STORAGE_BACKEND=cloudinary`, `CLOUDINARY_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM`, `MAIL_FROM_NAME`, `CONTACT_RECEIVER_EMAIL`. Optional: `TURNSTILE_SECRET_KEY`, `RATE_LIMIT_*`, `RATE_LIMIT_STORAGE_URI`, session tuning. Template: `backend/.env.example`. Frontend: none.
 
 ## 16. First admin account
 
-`cd backend && railway run python -m app.cli create-admin --email you@example.com --name "Your Name"` → enter a 12+ character password → sign in at `/admin/login` → enable 2FA under Security. The command refuses if a super admin already exists (unless `--force-additional`). Further users: **Users → Invite user**.
+`cd backend` then, with `DATABASE_URL` set to the Neon string and `APP_ENV=development`, `python -m app.cli create-admin --email you@example.com --name "Your Name"` → enter a 12+ character password → sign in at `/admin/login` → enable 2FA under Security. The command refuses if a super admin already exists (unless `--force-additional`). Further users: **Users → Invite user**.
 
 ## 17. Adding projects and services
 
